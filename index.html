@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 11 Mock Revision: Q5c Debugging Logic &amp; Boolean Operators (Edexcel IGCSE)</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --blue: #007ba6;
+    --text: #333333;
+    --muted: #5f6b73;
+    --card: #fafafa;
+    --border: #e0e0e0;
+    --teal: #00796b;
+    --teal-bg: #e0f2f1;
+    --red: #c62828;
+    --grey-bg: #f5f5f5;
+    --grey-line: #78909c;
+    --dark: #263238;
+    --dark-text: #eceff1;
+    --pass-bg: #e8f5e9;
+    --fail-bg: #fdecea;
+    --hint-bg: #fff8e1;
+    --hint-line: #f9a825;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 10px 16px 40px; }
+  .timebar {
+    background: #eceff1;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: right;
+    margin: 10px 0 25px;
+    border-right: 5px solid var(--red);
+    font-size: 14px;
+  }
+  h1 {
+    color: var(--blue);
+    border-bottom: 3px solid var(--blue);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  h3 { color: var(--blue); margin-top: 0; font-size: 1.2rem; }
+  h4 { color: var(--blue); margin: 18px 0 6px; font-size: 1rem; }
+  .intro { font-size: 15px; }
+  .status { font-size: 14px; color: var(--muted); margin: 0 0 25px; }
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+  }
+  .instruction {
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 10px 15px;
+    border-left: 5px solid var(--teal);
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  .exam-badge {
+    display: inline-block;
+    background: #ffebee;
+    color: var(--red);
+    border: 1px solid #ef9a9a;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eceff1;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  pre.dark {
+    background: var(--dark);
+    color: var(--dark-text);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    margin: 8px 0;
+  }
+  pre.dark .c { color: #80cbc4; }
+  pre.dark .bad { background: rgba(198, 40, 40, 0.35); display: inline-block; width: 100%; border-left: 3px solid #ef5350; padding-left: 4px; }
+  pre.dark .good { background: rgba(0, 121, 107, 0.35); display: inline-block; width: 100%; border-left: 3px solid #4db6ac; padding-left: 4px; }
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table.std { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.std th { background: var(--blue); color: #ffffff; padding: 8px; text-align: left; border: 1px solid var(--border); }
+  table.std td { padding: 8px; border: 1px solid var(--border); background: #ffffff; vertical-align: top; }
+
+  .diff-grid {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .diff-col { flex: 1 1 280px; }
+  .diff-label {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .diff-label.red { color: var(--red); }
+  .diff-label.teal { color: var(--teal); }
+
+  .mark-scheme {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    margin: 10px 0;
+  }
+  .mark-scheme ul { margin: 4px 0 0; padding-left: 18px; }
+
+  .task {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--red);
+    border-radius: 6px;
+    padding: 4px 16px 16px;
+    margin-top: 20px;
+  }
+  .task h4 { margin-top: 12px; color: var(--blue); }
+
+  .sandbox { border: 1px solid #cfd8dc; border-radius: 6px; overflow: hidden; margin: 12px 0; background: #fff; }
+  .sandbox-head { background: var(--blue); color: #fff; font-size: 13px; padding: 6px 10px; font-weight: bold; }
+  .sandbox textarea {
+    display: block; width: 100%; min-height: 165px;
+    border: 0; border-bottom: 1px solid #cfd8dc;
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.5;
+    resize: vertical; background: #fbfcfc; color: #1b1f23; tab-size: 4;
+    white-space: pre; overflow-x: auto;
+  }
+  .sandbox textarea:focus { outline: 2px solid #4fb3d9; outline-offset: -2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #f5f7f8; border-bottom: 1px solid #cfd8dc; }
+  button { font: inherit; font-size: 14px; border-radius: 4px; padding: 6px 14px; cursor: pointer; border: 1px solid transparent; font-weight: bold; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .run { background: var(--blue); color: #fff; }
+  .run:hover { background: #00627f; }
+  .check { background: var(--teal); color: #fff; }
+  .check:hover { background: #005a4f; }
+  .reset { background: #fff; color: var(--text); border-color: #cfd8dc; font-weight: normal; }
+  .reset:hover { background: #eceff1; }
+  .output {
+    margin: 0; min-height: 44px; padding: 10px 12px;
+    background: var(--dark); color: var(--dark-text);
+    font-family: Consolas, "Courier New", monospace; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .output.error { color: #ffab91; }
+  .feedback { display: none; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; border-top: 1px solid #cfd8dc; }
+  .feedback.pass { display: block; background: var(--pass-bg); color: #1b5e20; font-weight: bold; }
+  .feedback.fail { display: block; background: var(--fail-bg); color: #b71c1c; font-family: Consolas, "Courier New", monospace; }
+
+  details { border-radius: 4px; padding: 8px 12px; margin-top: 10px; }
+  details.hint { background: var(--hint-bg); border: 1px solid #ffe082; }
+  summary { cursor: pointer; font-weight: bold; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details.hint summary { color: #8d6e00; }
+  details[open] summary { margin-bottom: 6px; }
+
+  .idea {
+    background: #e1f3f9;
+    border-left: 5px solid var(--blue);
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="timebar">🔥 Mock Exam Revision (Able Learners) | Q5c – 4 Marks | 25–30 min</div>
+<h1>Debugging Logic &amp; Boolean Operators (Q5c)</h1>
+<p class="intro">On Edexcel Paper 2, <strong>Q5c-style debugging questions (4 marks)</strong> hide <strong>four mixed errors</strong> inside a short program—usually one of each type: <strong>Syntax</strong>, <strong>Arithmetic</strong>, <strong>Relational</strong>, and <strong>Boolean Logic</strong>. High-grade programmers use a structured scan so they catch all four every single time.</p>
+<p class="status" id="py-status">⏳ Loading Python… the first run takes a few seconds.</p>
+
+<!-- ================= PART 1: 4-ERROR TAXONOMY ================= -->
+<div class="card">
+  <h3>1. The 4-Error Exam Scan</h3>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Error Type</th><th>What to Hunt For</th><th>Classic Exam Trap</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Syntax Error</strong></td><td>Typos in keywords/built-ins, missing colons <code>:</code>, brackets, or quotes</td><td><code>inpt()</code> or <code>pirnt()</code> instead of <code>input()</code> / <code>print()</code></td></tr>
+      <tr><td><strong>2. Arithmetic Error</strong></td><td>Wrong maths operator (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>)</td><td>Using <code>*</code> instead of <code>+</code> (or <code>/</code> instead of <code>//</code>)</td></tr>
+      <tr><td><strong>3. Relational Error</strong></td><td>Flipped or inaccurate comparison (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code>, <code>!=</code>)</td><td><code>score &gt; 50</code> when the rule says <em>below 50</em> (<code>&lt;</code>)</td></tr>
+      <tr><td><strong>4. Boolean Logic Error</strong></td><td>Wrong logical connector (<code>and</code>, <code>or</code>, <code>not</code>)</td><td><code>or</code> instead of <code>and</code> when <strong>both</strong> rules must be true</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="idea">💡 <strong>Exam Technique:</strong> Never just run your eyes over the code once! Read the problem specification sentence by sentence and tick off <strong>one operator per clause</strong> (e.g. <em>“under 18 <strong>AND</strong> has a pass”</em> → <code>age &lt; 18 and has_pass</code>).</div>
+</div>
+
+<!-- ================= PART 2: WORKED MODEL ================= -->
+<div class="card">
+  <h3>2. Worked Model: Spot &amp; Fix All 4 Errors</h3>
+  <span class="exam-badge">Model Question • 4 Marks</span>
+  <p>A parcel delivery app adds a <strong>£4.50</strong> shipping fee to an order's base cost. Express delivery is <strong>free</strong> only when the <strong>total weight is under 2 kg</strong> <strong>AND</strong> the customer is a <strong>Plus member</strong> (<code>"yes"</code>).</p>
+
+  <div class="diff-grid">
+    <div class="diff-col">
+      <div class="diff-label red">❌ Buggy Exam Code (4 Errors)</div>
+      <pre class="dark"><code>base = float(inpt())          <span class="c"># 1. Syntax typo</span>
+weight = float(input())
+member = input()
+
+total = base * 4.50           <span class="c"># 2. Arithmetic</span>
+if weight > 2 or member == "yes":  <span class="c"># 3 &amp; 4</span>
+    print("Free express!")
+else:
+    print(f"Total: £{total}")</code></pre>
+    </div>
+    <div class="diff-col">
+      <div class="diff-label teal">✅ Fixed Grade 9 Code (4/4 Marks)</div>
+      <pre class="dark"><code><span class="good">base = float(input())</span>         <span class="c"># Fix 1: input()</span>
+weight = float(input())
+member = input()
+
+<span class="good">total = base + 4.50</span>           <span class="c"># Fix 2: + not *</span>
+<span class="good">if weight < 2 and member == "yes":</span> <span class="c"># Fix 3 &amp; 4</span>
+    print("Free express!")
+else:
+    print(f"Total: £{total}")</code></pre>
+    </div>
+  </div>
+
+  <div class="mark-scheme">
+    <strong>Mark Scheme (1 mark per distinct fix):</strong>
+    <ul>
+      <li>Syntax fix: corrected <code>inpt()</code> → <code>input()</code> (<strong>1 mark</strong>)</li>
+      <li>Arithmetic fix: changed <code>*</code> → <code>+</code> when adding the shipping fee (<strong>1 mark</strong>)</li>
+      <li>Relational fix: changed <code>&gt;</code> → <code>&lt;</code> for <em>under 2 kg</em> (<strong>1 mark</strong>)</li>
+      <li>Boolean logic fix: changed <code>or</code> → <code>and</code> because <em>both</em> conditions are required (<strong>1 mark</strong>)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= PART 3: TWO HANDS-ON DEBUGGING CHALLENGES ================= -->
+<div class="card">
+  <h3>3. Your Turn: Hunt &amp; Fix All 4 Bugs</h3>
+  <div class="instruction">👉 INSTRUCTION: Each program below has <strong>exactly 4 hidden bugs</strong> (1 Syntax, 1 Arithmetic, 1 Relational, 1 Boolean Logic). Fix all four so every hidden test case passes!</div>
+
+  <!-- TASK 1 -->
+  <div class="task">
+    <span class="exam-badge">Debugging Task 1 • 4 Marks</span>
+    <h4>🎬 Theme Park Fast-Track Validator</h4>
+    <p><strong>Specification:</strong></p>
+    <ul>
+      <li>Base ticket is <code>price</code>; add a <strong>£5</strong> booking fee to get <code>total</code>.</li>
+      <li>A guest qualifies for <strong>Junior Fast-Track</strong> (<code>"Approved"</code>) <strong>only if</strong> their height is <strong>under 140 cm</strong> (<code>&lt; 140</code>) <strong>AND</strong> they hold a VIP wristband (<code>"yes"</code>).</li>
+      <li>Otherwise print <code>f"Standard: £{total}"</code>.</li>
+    </ul>
+    <div class="sandbox" data-check="t1" data-verify="Check Task 1 (All 4 Bugs)">
+<textarea spellcheck="false">def check_entry(price_str, height_str, vip):
+    # Bug 1: Look carefully at the built-in conversion typo!
+    price = flot(price_str)
+    height = int(height_str)
+
+    # Bugs 2, 3, and 4 are hidden below:
+    total = price * 5
+    if height > 140 or vip == "yes":
+        return "Approved"
+    else:
+        return f"Standard: £{total}"
+
+# Quick test run
+print(check_entry("20.0", "130", "yes"))   # Expect: Approved
+print(check_entry("20.0", "150", "yes"))   # Expect: Standard: £25.0</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a 4-point checklist?</summary>
+      <p style="margin:0;">1. <strong>Syntax:</strong> <code>flot(...)</code> → <code>float(...)</code><br>
+      2. <strong>Arithmetic:</strong> <code>price * 5</code> → <code>price + 5</code><br>
+      3. <strong>Relational:</strong> <code>height &gt; 140</code> → <code>height &lt; 140</code><br>
+      4. <strong>Boolean:</strong> <code>or</code> → <code>and</code></p>
+    </details>
+  </div>
+
+  <!-- TASK 2 -->
+  <div class="task">
+    <span class="exam-badge">Debugging Task 2 • 4 Marks (Unscaffolded)</span>
+    <h4>🌡️ Smart Greenhouse Heater Controller</h4>
+    <p><strong>Specification:</strong></p>
+    <ul>
+      <li>Read the sensor temperature and add a calibration offset of <strong>+2°C</strong> to get <code>actual_temp</code>.</li>
+      <li>The heater must turn <code>"ON"</code> <strong>only when</strong> <code>actual_temp</code> is <strong>below 18°C</strong> (<code>&lt; 18</code>) <strong>AND</strong> the window is closed (<code>window_open == "no"</code>).</li>
+      <li>Otherwise return <code>f"OFF ({actual_temp}C)"</code>.</li>
+    </ul>
+    <div class="sandbox" data-check="t2" data-verify="Check Task 2 (All 4 Bugs)">
+<textarea spellcheck="false">def heater_control(sensor_str, window_open):
+    sensor = inpt_num = intt(sensor_str)
+    actual_temp = sensor * 2
+    if actual_temp > 18 or window_open == "no":
+        return "ON"
+    else:
+        return f"OFF ({actual_temp}C)"
+
+# Quick test run
+print(heater_control("14", "no"))    # actual=16 < 18, closed → Expect: ON
+print(heater_control("14", "yes"))   # actual=16 < 18, open   → Expect: OFF (16C)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">Check all four lines in order: <code>int(...)</code> typo, <code>+ 2</code> offset, <code>&lt; 18</code> comparison, and <code>and</code> connector.</p>
+    </details>
+  </div>
+</div>
+
+</div>
+
+<script>
+let pyodideReady = null;
+const statusEl = document.getElementById("py-status");
+async function initPyodide() {
+  if (!pyodideReady) {
+    pyodideReady = loadPyodide().then(py => {
+      statusEl.textContent = "✅ Python is ready! Multi-case diagnostics will catch each remaining bug.";
+      statusEl.style.color = "#00796b";
+      return py;
+    }).catch(err => {
+      statusEl.textContent = "⚠️ Could not load Python engine. Check your internet connection.";
+      statusEl.style.color = "#c62828";
+      throw err;
+    });
+  }
+  return pyodideReady;
+}
+initPyodide();
+
+const checks = {
+  t1: `
+assert check_entry("20.0", "130", "yes") == "Approved", "Bug check: height 130 (< 140) AND vip='yes' must return 'Approved'."
+assert check_entry("20.0", "150", "yes") == "Standard: £25.0", "Relational/Boolean/Arithmetic check: height 150 with vip='yes' must return 'Standard: £25.0' (check <, and, and +)."
+assert check_entry("20.0", "130", "no") == "Standard: £25.0", "Boolean check: height 130 with vip='no' must return 'Standard: £25.0' (use 'and', not 'or')."
+assert check_entry("10.0", "140", "yes") == "Standard: £15.0", "Boundary check: height 140 is NOT under 140 (use '<', not '<=')."
+`,
+  t2: `
+assert heater_control("14", "no") == "ON", "Bug check: sensor 14 + 2 = 16 (< 18) AND window closed must return 'ON'."
+assert heater_control("14", "yes") == "OFF (16C)", "Boolean check: window open must return 'OFF (16C)' (use 'and', not 'or')."
+assert heater_control("17", "no") == "OFF (19C)", "Arithmetic/Relational check: sensor 17 + 2 = 19 (not < 18) must return 'OFF (19C)'."
+assert heater_control("16", "no") == "OFF (18C)", "Boundary check: actual_temp 18 is NOT below 18 (use '<', not '<=')."
+`
+};
+
+document.querySelectorAll(".sandbox").forEach(box => {
+  const ta = box.querySelector("textarea");
+  const initialCode = ta.value;
+  const checkKey = box.dataset.check;
+  const verifyLabel = box.dataset.verify || "Check Answer";
+  ta.style.minHeight = Math.max(165, initialCode.split("\n").length * 22 + 24) + "px";
+
+  const head = document.createElement("div");
+  head.className = "sandbox-head";
+  head.textContent = "🐍 Python Debugging Workspace (Editable)";
+  box.insertBefore(head, ta);
+
+  const btnBar = document.createElement("div");
+  btnBar.className = "buttons";
+  const runBtn = document.createElement("button"); runBtn.className = "run"; runBtn.textContent = "▶ Run";
+  const checkBtn = document.createElement("button"); checkBtn.className = "check"; checkBtn.textContent = "✔ " + verifyLabel;
+  const resetBtn = document.createElement("button"); resetBtn.className = "reset"; resetBtn.textContent = "↺ Reset";
+  btnBar.append(runBtn, checkBtn, resetBtn);
+
+  const outPre = document.createElement("pre"); outPre.className = "output"; outPre.textContent = "Output will appear here...";
+  const fbDiv = document.createElement("div"); fbDiv.className = "feedback";
+  box.append(btnBar, outPre, fbDiv);
+
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, s) + "    " + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+    }
+  });
+
+  async function execute(verify) {
+    runBtn.disabled = checkBtn.disabled = true;
+    outPre.classList.remove("error"); outPre.textContent = "Running...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+    try {
+      const py = await initPyodide();
+      const wrapper = `
+import sys, io
+_buf = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _buf
+_err = None
+_user_code = ${JSON.stringify(ta.value)}
+try:
+    exec(_user_code, globals())
+except Exception as e:
+    _err = f"{type(e).__name__}: {e}"
+finally:
+    sys.stdout = _old_stdout
+_out = _buf.getvalue()
+`;
+      await py.runPythonAsync(`
+for _k in list(globals().keys()):
+    if not _k.startswith("__") and _k not in ("sys", "io"):
+        del globals()[_k]
+`);
+      await py.runPythonAsync(wrapper);
+      const err = py.globals.get("_err");
+      const out = py.globals.get("_out");
+      if (err) {
+        outPre.classList.add("error"); outPre.textContent = err;
+        if (verify) { fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Syntax/Runtime error caught! Fix the typo above first, then re-check."; }
+      } else {
+        outPre.textContent = out || "(No output printed)";
+        if (verify && checkKey && checks[checkKey]) {
+          try {
+            await py.runPythonAsync(checks[checkKey]);
+            fbDiv.className = "feedback pass";
+            fbDiv.textContent = "🏆 4/4 Marks! All 4 bugs (syntax, arithmetic, relational, and Boolean logic) fixed cleanly.";
+          } catch (assertErr) {
+            const msg = String(assertErr).split("AssertionError:").pop().trim();
+            fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Remaining bug:\n" + msg;
+          }
+        }
+      }
+    } catch (e) {
+      outPre.classList.add("error"); outPre.textContent = String(e);
+    } finally {
+      runBtn.disabled = checkBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", () => execute(false));
+  checkBtn.addEventListener("click", () => execute(true));
+  resetBtn.addEventListener("click", () => {
+    ta.value = initialCode; outPre.classList.remove("error");
+    outPre.textContent = "Output will appear here...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+  });
+});
+</script>
+</body>
+</html>
